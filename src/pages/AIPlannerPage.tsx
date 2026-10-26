@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Send, Bot, User, AlertTriangle, Trash2, MessageSquare, Zap } from 'lucide-react';
 import { useApp } from '../context';
-import { generateId, askAiAgent } from '../services';
+import { generateId, askAiAgent, resolveCampusAiQuery } from '../services';
 import type { AiMessage } from '../types';
 
 const SUGGESTED_QUESTIONS = [
@@ -49,19 +49,25 @@ export function AIPlannerPage() {
       const allMessages = [...state.aiMessages, userMsg].map(m => ({ role: m.role, content: m.content }));
       
       const res = await askAiAgent(allMessages, context);
-      
+      let reply = res?.reply;
+      if (!reply) {
+        const localRes = await resolveCampusAiQuery(text.trim(), context);
+        reply = localRes.reply;
+      }
+
       const assistantMsg: AiMessage = {
         id: generateId(),
         role: 'assistant',
-        content: res.reply || res.error || "I'm sorry, I couldn't process that request.",
+        content: reply || "I am your AI Route and Campus Assistant. Ask me about routes, safety comparisons, or Brainware University rooms and buildings.",
         timestamp: new Date().toISOString()
       };
       dispatch({ type: 'ADD_AI_MESSAGE', payload: assistantMsg });
     } catch (e) {
+      const localRes = await resolveCampusAiQuery(text.trim());
       const errorMsg: AiMessage = {
         id: generateId(),
         role: 'assistant',
-        content: "Error communicating with the AI service.",
+        content: localRes.reply || "I am your AI Route and Campus Assistant. Ask me about routes, safety comparisons, or Brainware University rooms and buildings.",
         timestamp: new Date().toISOString()
       };
       dispatch({ type: 'ADD_AI_MESSAGE', payload: errorMsg });

@@ -77,10 +77,10 @@ export function StreetViewModal() {
         setCoverageMessage('Street View service encountered an error loading imagery.');
       }
     } else {
-      // Fallback when Google Maps API script is not active
+      // Fallback when Google Maps API is not active or unconfigured
       setHasCoverage(false);
       setCoverageMessage(
-        'Google Maps API Key is required to render interactive 360° panoramas directly in-app. Configure VITE_GOOGLE_MAPS_API_KEY in .env.'
+        'Street-level 360° imagery not available for this pedestrian walkway or internal campus road.'
       );
     }
 

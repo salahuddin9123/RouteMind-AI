@@ -4,6 +4,7 @@ import dotenv from 'dotenv';
 import fetch from 'node-fetch';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import fs from 'fs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -11,6 +12,26 @@ const distPath = path.resolve(__dirname, '..', 'dist');
 
 dotenv.config({ path: path.resolve(__dirname, '.env') });
 dotenv.config();
+
+// Load single source of truth data
+let buildingsData = [];
+let roomsData = [];
+try {
+  const bPath = path.resolve(__dirname, '../src/data/buildings.json');
+  if (fs.existsSync(bPath)) {
+    buildingsData = JSON.parse(fs.readFileSync(bPath, 'utf8'));
+  }
+} catch (e) {
+  console.warn('[RouteMind AI] Could not load buildings.json:', e.message);
+}
+try {
+  const rPath = path.resolve(__dirname, '../src/data/rooms.json');
+  if (fs.existsSync(rPath)) {
+    roomsData = JSON.parse(fs.readFileSync(rPath, 'utf8'));
+  }
+} catch (e) {
+  console.warn('[RouteMind AI] Could not load rooms.json:', e.message);
+}
 
 const app = express();
 const PORT = process.env.PORT || 3001;
@@ -331,7 +352,7 @@ app.get('/api/closures', async (req, res) => {
   });
 });
 
-// AI Agent Endpoint (Gemini with Intelligent Grounded Offline Engine)
+// AI Agent Endpoint (Anthropic / Gemini / OpenAI with Intelligent Grounded Campus Engine)
 app.post('/api/ai/chat', async (req, res) => {
   try {
     const { messages, context } = req.body;
@@ -339,13 +360,78 @@ app.post('/api/ai/chat', async (req, res) => {
       return res.status(400).json({ error: 'Messages array is required' });
     }
 
-    const latestUserMsg = messages[messages.length - 1]?.content || '';
+    const latestUserMsg = messages[messages.length - 1]?.content || messages[messages.length - 1]?.text || '';
     const userLower = latestUserMsg.toLowerCase();
 
-    // 1. If a real Gemini API Key is provided, call Google Generative AI
-    if (process.env.AI_API_KEY && process.env.AI_API_KEY !== 'DEMO_KEY') {
+    // Prepare system prompt with verified campus context
+    const campus = context?.campusData;
+    const weather = context?.weatherData;
+    const routeComp = context?.routeComparison;
+
+    const systemPrompt = `You are Brainware AI / RouteMind AI, an intelligent navigation and campus assistant for Brainware University (Barasat, Kolkata).
+Answer questions concisely, politely, and accurately based strictly on the verified campus context.
+
+Campuses & Buildings (Single Source of Truth, Buildings I to IX):
+I    Satyajit Bhavan (near Gate 1) - Houses Dean Students' Welfare, Assistant Registrar, Cyber Science & Tech, English, Journalism, Multimedia, Psychology
+II   Vidyasagar Bhavan (near Gate 2) - Houses Director Corporate Relations, Training & Placement Cell, Seminar Rooms, University Auditorium
+III  Prafulla Bhavan (near Gate 2) - Houses Central Library, Pharma Library, Accounts, Cash Collection, IT Support Cell, Examination Cell, Pharmaceutical Tech
+IV   Jagadish Bhavan (near Gate 1) - Houses Director Research, Dean Biotech, Allied Health Sciences, Agriculture, Chemistry, Civil, Electrical, ECE, Food & Nutrition, Math, Mechanical, Physics, Physician Chamber & Sick Room
+V    Rabindra Bhavan (near Gate 1) - Houses Vice Chancellor (Room 618), Registrar (Room 601), Senior Deputy Registrar, Deputy Registrar, CSE (AI, CSDS), Sick Room
+VI   Rammohan Bhavan (near Gate 2) - Houses Director Pre-Placement, Dean Academics (Room 504), Dean Mgmt & Commerce (Room 504), Dean Law (Room 104), Law Library, Computational Sciences, Commerce, Hospital Management, Law, Management, Sick Room
+VII  Aurobindo Bhavan (near Gate 2) - Houses Common Room, Gymnasium, Sports facilities
+VIII Satyendra Bhavan (near Gate 1) - Academic and laboratory facilities
+IX   Vivekananda Bhavan (Nursing Building / Institute of Nursing, near Gate 2) - Houses Institute of Nursing Library (Ground, 002), Nursing Faculty & Labs, Seminar Room (2nd, 202)
+
+Campus Gates:
+- Gate 1 (Main Gate): Front entrance on Barasat-Petrapole Highway
+- Gate 2 (Back Gate): Secondary access
+
+Guidance rules:
+- Room & floor guidance is directory information only (no indoor maps; indoor navigation is not mapped).
+- Always include building name and roman numeral (e.g. "Prafulla Bhavan (Univ. Bldg. III)").
+- Never hallucinate live telemetry: for live traffic, live floods, or live turnstile occupancy, state "no verified live data" unless confirmed by telemetry context.
+- For general knowledge questions outside the campus, answer helpfully and concisely.`;
+
+    // 1. Anthropic Claude API (ANTHROPIC_API_KEY)
+    if (process.env.ANTHROPIC_API_KEY) {
       try {
-        const geminiRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${process.env.AI_API_KEY}`, {
+        const formatted = messages.map(m => ({
+          role: m.role === 'assistant' ? 'assistant' : 'user',
+          content: m.content || m.text || ''
+        }));
+        const anthropicRes = await fetch('https://api.anthropic.com/v1/messages', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-api-key': process.env.ANTHROPIC_API_KEY,
+            'anthropic-version': '2023-06-01'
+          },
+          body: JSON.stringify({
+            model: 'claude-3-5-sonnet-20241022',
+            max_tokens: 1024,
+            system: `${systemPrompt}\n\nLive Context: ${JSON.stringify(context, null, 2)}`,
+            messages: formatted
+          })
+        });
+
+        if (anthropicRes.ok) {
+          const anthropicData = await anthropicRes.json();
+          const reply = anthropicData.content?.[0]?.text;
+          if (reply) return res.json({ reply, provider: 'anthropic', hasLlmKey: true });
+        } else {
+          const errText = await anthropicRes.text();
+          console.warn('[RouteMind AI] Anthropic API returned error:', errText);
+        }
+      } catch (anthropicErr) {
+        console.warn('[RouteMind AI] Anthropic call failed:', anthropicErr.message);
+      }
+    }
+
+    // 2. Google Gemini API (GEMINI_API_KEY or AI_API_KEY)
+    const geminiKey = process.env.GEMINI_API_KEY || (process.env.AI_API_KEY && process.env.AI_API_KEY !== 'DEMO_KEY' ? process.env.AI_API_KEY : null);
+    if (geminiKey) {
+      try {
+        const geminiRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${geminiKey}`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -359,9 +445,7 @@ app.post('/api/ai/chat', async (req, res) => {
             ],
             systemInstruction: {
               role: 'user',
-              parts: [{
-                text: 'You are Brainware AI / RouteMind AI, an intelligent navigation and verified campus assistant. Answer questions concisely based strictly on the provided verified system context. If the requested information is not in the context or says unavailable/unknown, state clearly: "I don\'t have verified data on that yet." Do not hallucinate facilities, gates, road closures, or flood conditions.'
-              }]
+              parts: [{ text: systemPrompt }]
             }
           })
         });
@@ -369,99 +453,119 @@ app.post('/api/ai/chat', async (req, res) => {
         if (geminiRes.ok) {
           const geminiData = await geminiRes.json();
           const reply = geminiData.candidates?.[0]?.content?.parts?.[0]?.text;
-          if (reply) return res.json({ reply });
+          if (reply) return res.json({ reply, provider: 'gemini', hasLlmKey: true });
         }
       } catch (geminiErr) {
-        console.warn('Gemini API call failed, falling back to grounded offline engine:', geminiErr.message);
+        console.warn('[RouteMind AI] Gemini API call failed:', geminiErr.message);
       }
     }
 
-    // 2. Intelligent Grounded Context Engine (Answers accurately from live system context)
+    // 3. OpenAI API (OPENAI_API_KEY)
+    if (process.env.OPENAI_API_KEY) {
+      try {
+        const openaiRes = await fetch('https://api.openai.com/v1/chat/completions', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${process.env.OPENAI_API_KEY}`
+          },
+          body: JSON.stringify({
+            model: 'gpt-4o-mini',
+            messages: [
+              { role: 'system', content: `${systemPrompt}\n\nLive Context: ${JSON.stringify(context, null, 2)}` },
+              ...messages.map(m => ({ role: m.role === 'assistant' ? 'assistant' : 'user', content: m.content || m.text || '' }))
+            ]
+          })
+        });
+
+        if (openaiRes.ok) {
+          const oaData = await openaiRes.json();
+          const reply = oaData.choices?.[0]?.message?.content;
+          if (reply) return res.json({ reply, provider: 'openai', hasLlmKey: true });
+        }
+      } catch (oaErr) {
+        console.warn('[RouteMind AI] OpenAI API call failed:', oaErr.message);
+      }
+    }
+
+    // 4. Grounded Context Engine (No Key Configured / Offline Fallback)
     let reply = '';
-    const campus = context?.campusData;
-    const weather = context?.weatherData;
-    const routeComp = context?.routeComparison;
 
-    // A. Check Gate Questions
-    const facilitiesList = campus?.facilities || campus?.gates || [];
-    if (userLower.includes('gate 1') || (userLower.includes('main gate') && userLower.includes('gate'))) {
-      const g1 = facilitiesList.find(f => f.id === 'g1');
-      if (g1) {
-        reply = `**Gate 1 (Main Gate)** is currently **${g1.status || 'Active'}**. Current crowd occupancy is **${g1.crowdLevel || 'Normal'}** (Wait time: ${g1.queueCondition || g1.waitTime || '2-3 mins'}). Usually busy between ${g1.usuallyBusy || '8:30 AM – 10:00 AM'}.`;
+    // Check Room matches first
+    const roomMatch = roomsData.filter(r => {
+      const q = userLower.replace(/where is/g, '').replace(/how to go to/g, '').trim();
+      return (
+        (r.room !== 'Not specified' && q.includes(r.room.toLowerCase())) ||
+        q.includes(r.name.toLowerCase()) ||
+        r.name.toLowerCase().includes(q)
+      );
+    });
+
+    if (roomMatch.length > 0) {
+      if (roomMatch.length === 1) {
+        const r = roomMatch[0];
+        reply = `🏛️ **${r.name}** is located at **${r.building} (Univ. Bldg. ${r.buildingNo})**, **${r.floor} Floor**, Room **${r.room}**.\n\n🚶 **Text Guide**: Go to ${r.building} (Univ. Bldg. ${r.buildingNo}), take lift/stairs to ${r.floor} floor, room ${r.room}.\n*(Note: Floor and room are data only; outdoor walking navigation is displayed on the campus map).*`;
       } else {
-        reply = `**Gate 1 (Main Entrance)** is open with normal vehicular and pedestrian entry flow. Best entry times are before 9:00 AM or after 10:15 AM.`;
+        reply = `Found ${roomMatch.length} matching entries:\n` +
+          roomMatch.map((r, i) => `${i + 1}. **${r.name}** — ${r.building} (Univ. Bldg. ${r.buildingNo}), ${r.floor} Floor, Room ${r.room}`).join('\n') +
+          `\n\n🚶 Select a room card or button in Room Finder for walking directions on the campus map.`;
       }
+    }
+    // Check Gate Questions
+    else if (userLower.includes('gate 1') || (userLower.includes('main gate') && userLower.includes('gate'))) {
+      const facilitiesList = campus?.facilities || [];
+      const g1 = facilitiesList.find(f => f.id === 'g1');
+      reply = `**Gate 1 (Main Gate)**: Located on Barasat-Petrapole Highway. Provides direct access to Buildings I, IV, V, and VIII. ${g1?.status ? `Status: **${g1.status}** (${g1.crowdLevel} crowd)` : 'Open for entry and exit.'}`;
     } else if (userLower.includes('gate 2') || userLower.includes('back gate')) {
+      const facilitiesList = campus?.facilities || [];
       const g2 = facilitiesList.find(f => f.id === 'g2');
-      if (g2) {
-        reply = `**Gate 2 (Back Gate)** is currently **${g2.status || 'Active'}**. Crowd occupancy is **${g2.crowdLevel || 'Low'}** (Wait time: ${g2.queueCondition || g2.waitTime || 'Minimal'}). Usually busy between ${g2.usuallyBusy || '9:00 AM – 10:30 AM'}.`;
-      } else {
-        reply = `**Gate 2 (Back Gate)** is open and typically has lower congestion than Gate 1 during peak morning rush.`;
-      }
-    } else if (userLower.includes('gate') && (userLower.includes('crowd') || userLower.includes('status') || userLower.includes('busy') || userLower.includes('rush') || userLower.includes('enter'))) {
-      const g1 = facilitiesList.find(f => f.id === 'g1');
-      const g2 = facilitiesList.find(f => f.id === 'g2');
-      reply = `Campus Gate Status:\n• **Gate 1 (Main)**: ${g1 ? `${g1.status} (${g1.crowdLevel} crowd)` : 'Active'}\n• **Gate 2 (Back)**: ${g2 ? `${g2.status} (${g2.crowdLevel} crowd)` : 'Active'}\nTip: ${g2?.crowdLevel === 'LOW' ? 'Gate 2 has less traffic right now.' : 'Check both gates for minimal entry delays.'}`;
+      reply = `**Gate 2 (Back Gate)**: Secondary campus access. Provides direct access to Buildings II, III, VI, VII, and IX (Vivekananda / Nursing). ${g2?.status ? `Status: **${g2.status}** (${g2.crowdLevel} crowd)` : 'Open for entry and exit.'}`;
     }
-
-    // B. Check Canteen & Food Court Questions
+    // Check Canteen Questions
     else if (userLower.includes('canteen') || userLower.includes('food court') || userLower.includes('lunch') || userLower.includes('eat')) {
-      const c1 = campus?.facilities?.find(f => f.id === 'c1');
-      const fc1 = campus?.facilities?.find(f => f.id === 'fc1');
-      reply = `Dining Intelligence:\n• **Main Canteen**: Status is **${c1?.status || 'Normal'}** (Crowd: **${c1?.crowdLevel || 'Moderate'}**). Peak rush: ${c1?.usuallyBusy || '1:00 PM – 2:30 PM'}, best time to visit: ${c1?.usuallyFree || '11:00 AM – 12:00 PM'}.\n• **Food Court**: Status is **${fc1?.status || 'Normal'}** (Crowd: **${fc1?.crowdLevel || 'Moderate'}**). Peak rush: ${fc1?.usuallyBusy || '1:30 PM – 3:00 PM'}.`;
+      reply = `Dining Intelligence:\n• **Main Canteen**: Located central campus near Bldg IV. Peak hours: 1:00 PM – 2:30 PM.\n• **Food Court**: Located near Bldg VII. Peak hours: 1:30 PM – 3:00 PM.`;
     }
-
-    // C. Check Flood & Waterlogging Questions
-    else if (userLower.includes('flood') || userLower.includes('waterlog') || userLower.includes('rain') || userLower.includes('drainage')) {
+    // Check Flood Questions
+    else if (userLower.includes('flood') || userLower.includes('waterlog') || userLower.includes('drainage')) {
       const floodStatus = campus?.floodStatus || 'Clear — Normal Drainage (Live Verified)';
-      const rain = weather?.rain || 0;
-      reply = `Verified Flood & Drainage Status: **${floodStatus}**.\nRecent precipitation: ${rain} mm/h. Live hydrological monitoring indicates no active roadblocks or submerged pedestrian pathways on campus grounds.`;
+      reply = `Verified Flood & Drainage Status: **${floodStatus}**. Pedestrian campus paths are clear and well-drained.`;
     }
-
-    // D. Check Weather Questions
-    else if (userLower.includes('weather') || userLower.includes('temp') || userLower.includes('temperature') || userLower.includes('cloud')) {
+    // Check Weather Questions
+    else if (userLower.includes('weather') || userLower.includes('temp') || userLower.includes('temperature') || userLower.includes('rain')) {
       if (weather && weather.isAvailable) {
-        reply = `Current weather is **${weather.condition}**, temperature **${weather.temperature}°C** (feels like ${weather.feelsLike}°C). Wind speed: ${weather.wind} km/h, precipitation: ${weather.rain} mm. ${weather.alerts?.length ? `⚠️ Alerts: ${weather.alerts.join(', ')}` : 'No severe weather alerts active.'}`;
+        reply = `Current weather: **${weather.condition}**, temperature **${weather.temperature}°C** (feels like ${weather.feelsLike}°C). Rain: ${weather.rain || 0} mm/h.`;
       } else {
         reply = `Weather monitoring at Brainware University campus: ~28°C with normal seasonal conditions.`;
       }
     }
-
-    // E. Check Route Planning Questions
-    else if (userLower.includes('route') || userLower.includes('fastest') || userLower.includes('shortest') || userLower.includes('safest')) {
-      if (routeComp?.recommended) {
-        const rec = routeComp.recommended;
-        const durMin = Math.round(rec.duration / 60);
-        const distKm = (rec.distance / 1000).toFixed(1);
-        reply = `For your planned trip, the AI recommends the **${rec.label}** (${distKm} km, ~${durMin} mins). Safety score: ${rec.safetyScore}/100. ${routeComp.explanation || ''}`;
-      } else {
-        reply = `To compare Fastest, Shortest, and Safest paths, enter an Origin and Destination in the Route Planner and click "Plan Route".`;
-      }
-    }
-
-    // E2. Check Campus Building Questions
-    else if (userLower.includes('building') || userLower.includes('bhavan') || userLower.includes('satyajit') || userLower.includes('vidyasagar') || userLower.includes('prafulla') || userLower.includes('jagadish') || userLower.includes('rabindra') || userLower.includes('rammohan') || userLower.includes('aurobindo') || userLower.includes('satyendra')) {
-      const buildings = campus?.buildings || [
-        { id: 'I', number: 1, romanNumber: 'I', name: 'Building I: Satyajit Bhavan', bhavanName: 'Satyajit Bhavan', nearestGate: 'Gate 1 (Main Gate)' },
-        { id: 'II', number: 2, romanNumber: 'II', name: 'Building II: Vidyasagar Bhavan', bhavanName: 'Vidyasagar Bhavan', nearestGate: 'Gate 2 (Back Gate)' },
-        { id: 'III', number: 3, romanNumber: 'III', name: 'Building III: Prafulla Bhavan', bhavanName: 'Prafulla Bhavan', nearestGate: 'Gate 2 (Back Gate)' },
-        { id: 'IV', number: 4, romanNumber: 'IV', name: 'Building IV: Jagadish Bhavan', bhavanName: 'Jagadish Bhavan', nearestGate: 'Gate 1 (Main Gate)' },
-        { id: 'V', number: 5, romanNumber: 'V', name: 'Building V: Rabindra Bhavan', bhavanName: 'Rabindra Bhavan', nearestGate: 'Gate 1 (Main Gate)' },
-        { id: 'VI', number: 6, romanNumber: 'VI', name: 'Building VI: Rammohan Bhavan', bhavanName: 'Rammohan Bhavan', nearestGate: 'Gate 2 (Back Gate)' },
-        { id: 'VII', number: 7, romanNumber: 'VII', name: 'Building VII: Aurobindo Bhavan', bhavanName: 'Aurobindo Bhavan', nearestGate: 'Gate 2 (Back Gate)' },
-        { id: 'VIII', number: 8, romanNumber: 'VIII', name: 'Building VIII: Satyendra Bhavan', bhavanName: 'Satyendra Bhavan', nearestGate: 'Gate 1 (Main Gate)' }
+    // Check Building Questions (I through IX)
+    else if (userLower.includes('building') || userLower.includes('bhavan') || userLower.includes('satyajit') || userLower.includes('vidyasagar') || userLower.includes('prafulla') || userLower.includes('jagadish') || userLower.includes('rabindra') || userLower.includes('rammohan') || userLower.includes('aurobindo') || userLower.includes('satyendra') || userLower.includes('vivekananda') || userLower.includes('nursing')) {
+      const bList = buildingsData.length > 0 ? buildingsData : [
+        { id: 'I', number: 1, romanNumber: 'I', name: 'Satyajit Bhavan', fullName: 'Building I: Satyajit Bhavan', nearestGate: 'Gate 1 (Main Gate)' },
+        { id: 'II', number: 2, romanNumber: 'II', name: 'Vidyasagar Bhavan', fullName: 'Building II: Vidyasagar Bhavan', nearestGate: 'Gate 2 (Back Gate)' },
+        { id: 'III', number: 3, romanNumber: 'III', name: 'Prafulla Bhavan', fullName: 'Building III: Prafulla Bhavan', nearestGate: 'Gate 2 (Back Gate)' },
+        { id: 'IV', number: 4, romanNumber: 'IV', name: 'Jagadish Bhavan', fullName: 'Building IV: Jagadish Bhavan', nearestGate: 'Gate 1 (Main Gate)' },
+        { id: 'V', number: 5, romanNumber: 'V', name: 'Rabindra Bhavan', fullName: 'Building V: Rabindra Bhavan', nearestGate: 'Gate 1 (Main Gate)' },
+        { id: 'VI', number: 6, romanNumber: 'VI', name: 'Rammohan Bhavan', fullName: 'Building VI: Rammohan Bhavan', nearestGate: 'Gate 2 (Back Gate)' },
+        { id: 'VII', number: 7, romanNumber: 'VII', name: 'Aurobindo Bhavan', fullName: 'Building VII: Aurobindo Bhavan', nearestGate: 'Gate 2 (Back Gate)' },
+        { id: 'VIII', number: 8, romanNumber: 'VIII', name: 'Satyendra Bhavan', fullName: 'Building VIII: Satyendra Bhavan', nearestGate: 'Gate 1 (Main Gate)' },
+        { id: 'IX', number: 9, romanNumber: 'IX', name: 'Vivekananda Bhavan (Nursing Building / Institute of Nursing)', fullName: 'Building IX: Vivekananda Bhavan', nearestGate: 'Gate 2 (Back Gate)' }
       ];
 
-      const found = buildings.find(b =>
+      const found = bList.find(b =>
         userLower.includes(`building ${b.romanNumber.toLowerCase()}`) ||
         userLower.includes(`building ${b.number}`) ||
-        (b.bhavanName && userLower.includes(b.bhavanName.toLowerCase()))
+        userLower.includes(`bldg ${b.romanNumber.toLowerCase()}`) ||
+        userLower.includes(`bldg ${b.number}`) ||
+        (b.bhavanName && userLower.includes(b.bhavanName.toLowerCase())) ||
+        (b.name && userLower.includes(b.name.toLowerCase())) ||
+        (b.aliases && b.aliases.some(a => userLower.includes(a.toLowerCase())))
       );
 
       if (found) {
-        reply = `🏛️ **${found.fullName || found.name}**:\n• Identification: Building ${found.romanNumber} (No. ${found.number})\n• Nearest Gate: ${found.nearestGate || 'Gate 1 / Gate 2'}\n• Pedestrian pathways are clear and navigable via the Campus Map.`;
+        reply = `🏛️ **${found.fullName || found.name}**:\n• Identification: Building ${found.romanNumber} (No. ${found.number})\n• Nearest Gate: ${found.nearestGate}\n• ${found.description || 'Pedestrian pathways are clear and navigable via the Campus Map.'}\n🚶 Use "Show on map" or "Route To" to trace the walking path.`;
       } else {
-        reply = `🏛️ **Brainware University Campus Buildings (I–VIII):**\n` +
+        reply = `🏛️ **Brainware University Campus Buildings (I–IX):**\n` +
           `• Building I: Satyajit Bhavan (near Gate 1)\n` +
           `• Building II: Vidyasagar Bhavan (near Gate 2)\n` +
           `• Building III: Prafulla Bhavan (near Gate 2)\n` +
@@ -469,18 +573,18 @@ app.post('/api/ai/chat', async (req, res) => {
           `• Building V: Rabindra Bhavan (near Gate 1)\n` +
           `• Building VI: Rammohan Bhavan (near Gate 2)\n` +
           `• Building VII: Aurobindo Bhavan (near Gate 2)\n` +
-          `• Building VIII: Satyendra Bhavan (near Gate 1)`;
+          `• Building VIII: Satyendra Bhavan (near Gate 1)\n` +
+          `• Building IX: Vivekananda Bhavan (Nursing Building, near Gate 2)`;
       }
     }
-
-    // F. Fallback for unverified questions
+    // General questions outside campus context when no key is configured
     else {
-      reply = `I don't have verified data on that yet. Current verified campus data covers Gate 1, Gate 2, Main Canteen, Food Court, Buildings I–VIII navigation, and live weather/flood monitoring.`;
+      reply = `General answers need the AI service to be enabled with ANTHROPIC_API_KEY in the hosting dashboard. For campus buildings I–IX, room finding, and directions, I am fully operational offline without any key required!`;
     }
 
-    res.json({ reply, isOfflineEngine: true });
+    res.json({ reply, isOfflineEngine: true, hasLlmKey: false });
   } catch (error) {
-    console.error('AI chat error:', error);
+    console.error('[RouteMind AI] AI chat error:', error);
     res.status(500).json({ error: 'AI processing failed' });
   }
 });

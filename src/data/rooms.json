@@ -1,0 +1,659 @@
+[
+  {
+    "category": "Library",
+    "name": "Dept. of Pharmaceutical Technology Library",
+    "building": "Prafulla Bhavan",
+    "buildingNo": "III",
+    "floor": "2nd",
+    "room": "205",
+    "notes": "Pharmaceutical Technology departmental library"
+  },
+  {
+    "category": "Library",
+    "name": "School of Law Library",
+    "building": "Rammohan Bhavan",
+    "buildingNo": "VI",
+    "floor": "2nd",
+    "room": "205 & 206",
+    "notes": "Law library reference and reading hall"
+  },
+  {
+    "category": "Library",
+    "name": "Institute of Nursing Library",
+    "building": "Vivekananda Bhavan (Nursing)",
+    "buildingNo": "IX",
+    "floor": "Ground",
+    "room": "002",
+    "notes": "Nursing institute dedicated library"
+  },
+  {
+    "category": "Library",
+    "name": "Dept. of Allied Health Science Library",
+    "building": "Jagadish Bhavan",
+    "buildingNo": "IV",
+    "floor": "2nd",
+    "room": "215",
+    "notes": "Allied Health Sciences collection"
+  },
+  {
+    "category": "Library",
+    "name": "Central Library",
+    "building": "Prafulla Bhavan",
+    "buildingNo": "III",
+    "floor": "2nd",
+    "room": "205",
+    "notes": "Main university central library"
+  },
+  {
+    "category": "Library",
+    "name": "Allied Health Sciences & Biotechnology Library",
+    "building": "Jagadish Bhavan",
+    "buildingNo": "IV",
+    "floor": "2nd",
+    "room": "215",
+    "notes": "Allied health & biotechnology resource section"
+  },
+  {
+    "category": "Library",
+    "name": "Law Library",
+    "building": "Rammohan Bhavan",
+    "buildingNo": "VI",
+    "floor": "2nd",
+    "room": "206",
+    "notes": "School of law books and journals"
+  },
+  {
+    "category": "Library",
+    "name": "Nursing Library",
+    "building": "Vivekananda Bhavan (Nursing)",
+    "buildingNo": "IX",
+    "floor": "Ground",
+    "room": "002",
+    "notes": "Nursing collection"
+  },
+  {
+    "category": "Library",
+    "name": "Pharma Library",
+    "building": "Prafulla Bhavan",
+    "buildingNo": "III",
+    "floor": "2nd",
+    "room": "205",
+    "notes": "Pharmacy section in central library"
+  },
+  {
+    "category": "Administrative",
+    "name": "Vice Chancellor",
+    "building": "Rabindra Bhavan",
+    "buildingNo": "V",
+    "floor": "6th",
+    "room": "618",
+    "notes": "Executive office of the Vice Chancellor"
+  },
+  {
+    "category": "Administrative",
+    "name": "Director Research & Project",
+    "building": "Jagadish Bhavan",
+    "buildingNo": "IV",
+    "floor": "2nd",
+    "room": "203",
+    "notes": "Research planning and project coordination"
+  },
+  {
+    "category": "Administrative",
+    "name": "Director Corporate Relations",
+    "building": "Vidyasagar Bhavan",
+    "buildingNo": "II",
+    "floor": "3rd",
+    "room": "308",
+    "notes": "Industry partnerships and corporate outreach"
+  },
+  {
+    "category": "Administrative",
+    "name": "Director Pre-Placement",
+    "building": "Rammohan Bhavan",
+    "buildingNo": "VI",
+    "floor": "7th",
+    "room": "713",
+    "notes": "Pre-placement training and student readiness"
+  },
+  {
+    "category": "Administrative",
+    "name": "Dean - Students' Welfare",
+    "building": "Satyajit Bhavan",
+    "buildingNo": "I",
+    "floor": "2nd",
+    "room": "201",
+    "notes": "Shares room 201 with Sports Officer / NSS Program Officer"
+  },
+  {
+    "category": "Administrative",
+    "name": "Dean - Academics",
+    "building": "Rammohan Bhavan",
+    "buildingNo": "VI",
+    "floor": "5th",
+    "room": "504",
+    "notes": "Shares room 504 with Dean - School of Management & Commerce"
+  },
+  {
+    "category": "Administrative",
+    "name": "Dean - School of Management & Commerce",
+    "building": "Rammohan Bhavan",
+    "buildingNo": "VI",
+    "floor": "5th",
+    "room": "504",
+    "notes": "Shares room 504 with Dean - Academics"
+  },
+  {
+    "category": "Administrative",
+    "name": "Dean - School of Biotechnology & Biosciences",
+    "building": "Jagadish Bhavan",
+    "buildingNo": "IV",
+    "floor": "1st",
+    "room": "126",
+    "notes": "Biotechnology and Biosciences deanery"
+  },
+  {
+    "category": "Administrative",
+    "name": "Dean - School of Law",
+    "building": "Rammohan Bhavan",
+    "buildingNo": "VI",
+    "floor": "1st",
+    "room": "104",
+    "notes": "School of Law administrative office"
+  },
+  {
+    "category": "Teachers' Rooms",
+    "name": "Allied Health Sciences",
+    "building": "Jagadish Bhavan",
+    "buildingNo": "IV",
+    "floor": "2nd, 3rd",
+    "room": "202, 207, 301, 302",
+    "notes": "Faculty rooms across 2nd and 3rd floors"
+  },
+  {
+    "category": "Teachers' Rooms",
+    "name": "Agriculture",
+    "building": "Jagadish Bhavan",
+    "buildingNo": "IV",
+    "floor": "1st",
+    "room": "101, 102",
+    "notes": "Department of Agriculture faculty chambers"
+  },
+  {
+    "category": "Teachers' Rooms",
+    "name": "Biotechnology",
+    "building": "Jagadish Bhavan",
+    "buildingNo": "IV",
+    "floor": "1st",
+    "room": "106",
+    "notes": "Department of Biotechnology faculty room"
+  },
+  {
+    "category": "Teachers' Rooms",
+    "name": "Chemistry",
+    "building": "Jagadish Bhavan",
+    "buildingNo": "IV",
+    "floor": "2nd",
+    "room": "224",
+    "notes": "Department of Chemistry faculty chamber"
+  },
+  {
+    "category": "Teachers' Rooms",
+    "name": "Civil Engineering",
+    "building": "Jagadish Bhavan",
+    "buildingNo": "IV",
+    "floor": "Ground",
+    "room": "004",
+    "notes": "Shares room 004 with Mechanical Engineering"
+  },
+  {
+    "category": "Teachers' Rooms",
+    "name": "Commerce",
+    "building": "Rammohan Bhavan",
+    "buildingNo": "VI",
+    "floor": "6th",
+    "room": "613, 616",
+    "notes": "Department of Commerce faculty cabins"
+  },
+  {
+    "category": "Teachers' Rooms",
+    "name": "Computational Sciences",
+    "building": "Rammohan Bhavan",
+    "buildingNo": "VI",
+    "floor": "3rd",
+    "room": "303, 305, 306",
+    "notes": "Department of Computational Sciences faculty"
+  },
+  {
+    "category": "Teachers' Rooms",
+    "name": "Computer Science & Engineering - AI",
+    "building": "Rabindra Bhavan",
+    "buildingNo": "V",
+    "floor": "1st",
+    "room": "103, 104",
+    "notes": "Artificial Intelligence specialization faculty"
+  },
+  {
+    "category": "Teachers' Rooms",
+    "name": "Computer Science & Engineering - CSDS",
+    "building": "Rabindra Bhavan",
+    "buildingNo": "V",
+    "floor": "2nd",
+    "room": "203",
+    "notes": "Cyber Security & Data Science faculty"
+  },
+  {
+    "category": "Teachers' Rooms",
+    "name": "Computer Science & Engineering",
+    "building": "Rabindra Bhavan",
+    "buildingNo": "V",
+    "floor": "1st, Ground",
+    "room": "105, 003",
+    "notes": "Core CSE faculty chambers"
+  },
+  {
+    "category": "Teachers' Rooms",
+    "name": "Cyber Science & Technology",
+    "building": "Satyajit Bhavan",
+    "buildingNo": "I",
+    "floor": "1st",
+    "room": "109, 110",
+    "notes": "Department of Cyber Science & Technology"
+  },
+  {
+    "category": "Teachers' Rooms",
+    "name": "Electrical Engineering",
+    "building": "Jagadish Bhavan",
+    "buildingNo": "IV",
+    "floor": "1st",
+    "room": "120",
+    "notes": "Department of Electrical Engineering faculty"
+  },
+  {
+    "category": "Teachers' Rooms",
+    "name": "Electronics & Communication Engineering",
+    "building": "Jagadish Bhavan",
+    "buildingNo": "IV",
+    "floor": "1st",
+    "room": "128",
+    "notes": "Department of ECE faculty chamber"
+  },
+  {
+    "category": "Teachers' Rooms",
+    "name": "English & Literary Studies",
+    "building": "Satyajit Bhavan",
+    "buildingNo": "I",
+    "floor": "1st",
+    "room": "104",
+    "notes": "Department of English & Literary Studies"
+  },
+  {
+    "category": "Teachers' Rooms",
+    "name": "Food & Nutrition",
+    "building": "Jagadish Bhavan",
+    "buildingNo": "IV",
+    "floor": "1st",
+    "room": "119",
+    "notes": "Department of Food & Nutrition faculty"
+  },
+  {
+    "category": "Teachers' Rooms",
+    "name": "Hospital Management",
+    "building": "Rammohan Bhavan",
+    "buildingNo": "VI",
+    "floor": "7th",
+    "room": "701",
+    "notes": "Department of Hospital Management faculty"
+  },
+  {
+    "category": "Teachers' Rooms",
+    "name": "Law",
+    "building": "Rammohan Bhavan",
+    "buildingNo": "VI",
+    "floor": "1st",
+    "room": "105, 106",
+    "notes": "School of Law faculty chambers"
+  },
+  {
+    "category": "Teachers' Rooms",
+    "name": "Management",
+    "building": "Rammohan Bhavan",
+    "buildingNo": "VI",
+    "floor": "5th",
+    "room": "503, 505",
+    "notes": "School of Management faculty chambers"
+  },
+  {
+    "category": "Teachers' Rooms",
+    "name": "Mathematics",
+    "building": "Jagadish Bhavan",
+    "buildingNo": "IV",
+    "floor": "3rd",
+    "room": "328, 329",
+    "notes": "Department of Mathematics faculty"
+  },
+  {
+    "category": "Teachers' Rooms",
+    "name": "Mechanical Engineering",
+    "building": "Jagadish Bhavan",
+    "buildingNo": "IV",
+    "floor": "Ground",
+    "room": "004",
+    "notes": "Shares room 004 with Civil Engineering"
+  },
+  {
+    "category": "Teachers' Rooms",
+    "name": "Media Science & Journalism",
+    "building": "Satyajit Bhavan",
+    "buildingNo": "I",
+    "floor": "4th",
+    "room": "409",
+    "notes": "Department of Media Science & Journalism"
+  },
+  {
+    "category": "Teachers' Rooms",
+    "name": "Multimedia",
+    "building": "Satyajit Bhavan",
+    "buildingNo": "I",
+    "floor": "3rd",
+    "room": "301",
+    "notes": "Department of Multimedia faculty chamber"
+  },
+  {
+    "category": "Teachers' Rooms",
+    "name": "Pharmaceutical Technology",
+    "building": "Prafulla Bhavan",
+    "buildingNo": "III",
+    "floor": "1st",
+    "room": "107, 109",
+    "notes": "Faculty of Pharmaceutical Technology"
+  },
+  {
+    "category": "Teachers' Rooms",
+    "name": "Physics",
+    "building": "Jagadish Bhavan",
+    "buildingNo": "IV",
+    "floor": "2nd",
+    "room": "225",
+    "notes": "Department of Physics faculty chamber"
+  },
+  {
+    "category": "Teachers' Rooms",
+    "name": "Psychology",
+    "building": "Satyajit Bhavan",
+    "buildingNo": "I",
+    "floor": "1st",
+    "room": "101",
+    "notes": "Department of Psychology faculty"
+  },
+  {
+    "category": "Registrar's Office",
+    "name": "Registrar",
+    "building": "Rabindra Bhavan",
+    "buildingNo": "V",
+    "floor": "6th",
+    "room": "601",
+    "notes": "Office of the University Registrar"
+  },
+  {
+    "category": "Registrar's Office",
+    "name": "Senior Deputy Registrar",
+    "building": "Rabindra Bhavan",
+    "buildingNo": "V",
+    "floor": "6th",
+    "room": "604",
+    "notes": "Senior Deputy Registrar office"
+  },
+  {
+    "category": "Registrar's Office",
+    "name": "Deputy Registrar (HR and Quality)",
+    "building": "Rabindra Bhavan",
+    "buildingNo": "V",
+    "floor": "6th",
+    "room": "603",
+    "notes": "HR & Quality administration"
+  },
+  {
+    "category": "Registrar's Office",
+    "name": "Assistant Registrar (Compliance)",
+    "building": "Rabindra Bhavan",
+    "buildingNo": "V",
+    "floor": "6th",
+    "room": "607",
+    "notes": "Regulatory and compliance administration"
+  },
+  {
+    "category": "Registrar's Office",
+    "name": "Assistant Registrar (Students' Welfare)",
+    "building": "Satyajit Bhavan",
+    "buildingNo": "I",
+    "floor": "Ground",
+    "room": "009",
+    "notes": "Student support and welfare cell"
+  },
+  {
+    "category": "Registrar's Office",
+    "name": "Registrar's Office",
+    "building": "Rabindra Bhavan",
+    "buildingNo": "V",
+    "floor": "6th",
+    "room": "610, 611",
+    "notes": "General registrar documentation and staff"
+  },
+  {
+    "category": "Services",
+    "name": "Accounts",
+    "building": "Prafulla Bhavan",
+    "buildingNo": "III",
+    "floor": "Ground",
+    "room": "001",
+    "notes": "Finance and accounts department"
+  },
+  {
+    "category": "Services",
+    "name": "Cash Collection",
+    "building": "Prafulla Bhavan",
+    "buildingNo": "III",
+    "floor": "Ground",
+    "room": "002",
+    "notes": "Fee payments and official receipts"
+  },
+  {
+    "category": "Services",
+    "name": "IT Support Cell",
+    "building": "Prafulla Bhavan",
+    "buildingNo": "III",
+    "floor": "1st",
+    "room": "105",
+    "notes": "Campus network and hardware troubleshooting"
+  },
+  {
+    "category": "Services",
+    "name": "Training & Placement Cell",
+    "building": "Vidyasagar Bhavan",
+    "buildingNo": "II",
+    "floor": "3rd",
+    "room": "301, 302, 308",
+    "notes": "Corporate relations, interviews, and campus recruitment"
+  },
+  {
+    "category": "Services",
+    "name": "Examination Cell",
+    "building": "Prafulla Bhavan",
+    "buildingNo": "III",
+    "floor": "3rd",
+    "room": "306",
+    "notes": "Exam schedules, hall tickets, and grade transcripts"
+  },
+  {
+    "category": "Services",
+    "name": "General Physician Chamber and Sick Room",
+    "building": "Jagadish Bhavan",
+    "buildingNo": "IV",
+    "floor": "Ground",
+    "room": "001",
+    "notes": "Medical first aid and physician consultation"
+  },
+  {
+    "category": "Services",
+    "name": "Sick Room",
+    "building": "Rabindra Bhavan",
+    "buildingNo": "V",
+    "floor": "1st",
+    "room": "001",
+    "notes": "Listed as 1st floor with room number 001"
+  },
+  {
+    "category": "Services",
+    "name": "Sick Room",
+    "building": "Rammohan Bhavan",
+    "buildingNo": "VI",
+    "floor": "Ground",
+    "room": "003",
+    "notes": "First aid and recovery room"
+  },
+  {
+    "category": "Services",
+    "name": "Psychological Counselling Room",
+    "building": "Satyajit Bhavan",
+    "buildingNo": "I",
+    "floor": "Ground",
+    "room": "Not specified",
+    "notes": "Confidential counselling and mental wellness"
+  },
+  {
+    "category": "Amenities & Common Rooms",
+    "name": "Auditorium",
+    "building": "Vidyasagar Bhavan",
+    "buildingNo": "II",
+    "floor": "4th",
+    "room": "Not specified",
+    "notes": "Main university events and seminar hall"
+  },
+  {
+    "category": "Amenities & Common Rooms",
+    "name": "Seminar Room",
+    "building": "Vidyasagar Bhavan",
+    "buildingNo": "II",
+    "floor": "Ground",
+    "room": "007",
+    "notes": "Conference and presentation room"
+  },
+  {
+    "category": "Amenities & Common Rooms",
+    "name": "Seminar Room",
+    "building": "Vidyasagar Bhavan",
+    "buildingNo": "II",
+    "floor": "3rd",
+    "room": "303",
+    "notes": "Departmental presentations and workshops"
+  },
+  {
+    "category": "Amenities & Common Rooms",
+    "name": "Seminar Room",
+    "building": "Prafulla Bhavan",
+    "buildingNo": "III",
+    "floor": "4th",
+    "room": "405",
+    "notes": "Pharma and tech seminar hall"
+  },
+  {
+    "category": "Amenities & Common Rooms",
+    "name": "Seminar Room",
+    "building": "Vivekananda Bhavan (Nursing)",
+    "buildingNo": "IX",
+    "floor": "2nd",
+    "room": "202",
+    "notes": "Nursing institute seminar room"
+  },
+  {
+    "category": "Amenities & Common Rooms",
+    "name": "Common Room - Girls",
+    "building": "Prafulla Bhavan",
+    "buildingNo": "III",
+    "floor": "2nd",
+    "room": "201",
+    "notes": "Shares room 201 with Common Room - Boys"
+  },
+  {
+    "category": "Amenities & Common Rooms",
+    "name": "Common Room - Girls",
+    "building": "Jagadish Bhavan",
+    "buildingNo": "IV",
+    "floor": "3rd",
+    "room": "311",
+    "notes": "Girls student lounge and rest space"
+  },
+  {
+    "category": "Amenities & Common Rooms",
+    "name": "Common Room - Girls",
+    "building": "Rammohan Bhavan",
+    "buildingNo": "VI",
+    "floor": "Ground",
+    "room": "005",
+    "notes": "Ground floor female common room"
+  },
+  {
+    "category": "Amenities & Common Rooms",
+    "name": "Common Room - Boys",
+    "building": "Prafulla Bhavan",
+    "buildingNo": "III",
+    "floor": "2nd",
+    "room": "201",
+    "notes": "Shares room 201 with Common Room - Girls"
+  },
+  {
+    "category": "Amenities & Common Rooms",
+    "name": "Common Room - Boys",
+    "building": "Jagadish Bhavan",
+    "buildingNo": "IV",
+    "floor": "Basement",
+    "room": "B010B, B011",
+    "notes": "Basement male recreational lounge"
+  },
+  {
+    "category": "Amenities & Common Rooms",
+    "name": "Common Room - Boys",
+    "building": "Jagadish Bhavan",
+    "buildingNo": "IV",
+    "floor": "3rd",
+    "room": "310",
+    "notes": "3rd floor male student lounge"
+  },
+  {
+    "category": "Amenities & Common Rooms",
+    "name": "Common Room - Boys",
+    "building": "Rammohan Bhavan",
+    "buildingNo": "VI",
+    "floor": "Ground",
+    "room": "004",
+    "notes": "Ground floor male student common room"
+  },
+  {
+    "category": "Amenities & Common Rooms",
+    "name": "Common Room",
+    "building": "Aurobindo Bhavan",
+    "buildingNo": "VII",
+    "floor": "1st",
+    "room": "103",
+    "notes": "General common room"
+  },
+  {
+    "category": "Amenities & Common Rooms",
+    "name": "Gymnasium",
+    "building": "Aurobindo Bhavan",
+    "buildingNo": "VII",
+    "floor": "Ground",
+    "room": "003",
+    "notes": "University fitness center and equipment gym"
+  },
+  {
+    "category": "Amenities & Common Rooms",
+    "name": "Sports Officer / NSS Program Officer",
+    "building": "Satyajit Bhavan",
+    "buildingNo": "I",
+    "floor": "2nd",
+    "room": "201",
+    "notes": "Shares room 201 with Dean - Students' Welfare"
+  }
+]

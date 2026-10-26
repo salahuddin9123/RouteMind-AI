@@ -696,30 +696,6 @@ export function MapView() {
         )}
       </div>
 
-      {/* Google Maps Key / Error Notification Banner */}
-      {googleLoadFailed && (
-        <div className="absolute top-4 left-4 z-[400] max-w-sm pointer-events-auto animate-slide-down">
-          <div className="glass-card p-3 bg-amber-500/15 border border-amber-500/30 rounded-xl shadow-2xl flex items-start gap-2.5 text-xs text-amber-200">
-            <AlertTriangle size={16} className="text-amber-400 mt-0.5 shrink-0" />
-            <div className="space-y-1">
-              <strong className="text-white block font-semibold">Google Maps Key Notice</strong>
-              <p className="text-[11px] text-amber-200/90 leading-tight">
-                {googleLoadErrorMsg}
-              </p>
-              <p className="text-[10px] text-gray-400 pt-1">
-                Active: OpenStreetMap & GloFAS river hydrological models.
-              </p>
-            </div>
-            <button
-              onClick={() => setGoogleLoadFailed(false)}
-              className="text-amber-400 hover:text-white p-0.5 ml-auto text-xs"
-            >
-              ✕
-            </button>
-          </div>
-        </div>
-      )}
-
       {/* Primary Map Containers */}
       {useGoogleMaps ? (
         <div

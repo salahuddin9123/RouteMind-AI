@@ -248,12 +248,27 @@ export interface CampusBuilding {
   name: string;
   bhavanName: string;
   fullName: string;
+  aliases?: string[];
   nearestGate: string;
   location: GeoLocation;
   occupancy: number | null;
   crowdLevel: CrowdLevel;
   waterloggingStatus: string;
   lastUpdated: string;
+  description?: string;
+  floors?: number;
+}
+
+export type CampusMapMode = 'normal' | 'satellite' | '3d' | 'street';
+
+export interface RoomEntry {
+  category: string;
+  name: string;
+  building: string;
+  buildingNo: string;
+  floor: string;
+  room: string;
+  notes: string;
 }
 
 export interface CampusData {
