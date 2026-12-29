@@ -672,7 +672,7 @@ export function MapView() {
             <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
           </span>
           <span className="font-semibold text-white">
-            {useGoogleMaps ? 'Google Maps (Traffic Live)' : 'Leaflet + OpenStreetMap'}
+            {useGoogleMaps ? 'Traffic Map' : 'OpenStreetMap (No Key)'}
           </span>
           <span className="text-gray-400">
             • {secondsAgo === 0 ? 'Just now' : `${secondsAgo}s ago`}
@@ -689,9 +689,9 @@ export function MapView() {
 
         {/* Traffic Layer Status Pill */}
         {state.showTrafficLayer && (
-          <div className="glass-card px-2.5 py-1 bg-emerald-500/10 border border-emerald-500/30 text-[10px] text-emerald-400 font-semibold flex items-center gap-1.5 shadow-lg">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-            Live Traffic Flow Active
+          <div className="glass-card px-2.5 py-1 bg-amber-500/10 border border-amber-500/30 text-[10px] text-amber-300 font-semibold flex items-center gap-1.5 shadow-lg">
+            <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />
+            {useGoogleMaps ? 'Traffic Layer Active' : 'Traffic: No verified live data'}
           </div>
         )}
       </div>

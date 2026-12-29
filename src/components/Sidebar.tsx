@@ -15,11 +15,11 @@ interface NavItem {
 }
 
 const navItems: NavItem[] = [
-  { id: 'dashboard', label: 'Dashboard', icon: <LayoutDashboard size={18} /> },
-  { id: 'planner', label: 'Route Planner', icon: <Navigation size={18} /> },
+  { id: 'campus', label: 'Brainware University', icon: <Building2 size={18} />, badge: '3D' },
+  { id: 'dashboard', label: 'Route Planner', icon: <LayoutDashboard size={18} /> },
+  { id: 'planner', label: 'AI Assistant', icon: <Navigation size={18} /> },
   { id: 'map', label: 'Live Map', icon: <Map size={18} /> },
   { id: 'road-intelligence', label: 'Road Intelligence', icon: <Shield size={18} /> },
-  { id: 'campus', label: 'Brainware University', icon: <Building2 size={18} />, badge: 'LIVE' },
   { id: 'flood-risk', label: 'Flood Risk', icon: <Droplets size={18} /> },
   { id: 'weather', label: 'Weather', icon: <Cloud size={18} /> },
   { id: 'saved-routes', label: 'Saved Routes', icon: <Bookmark size={18} /> },

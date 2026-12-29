@@ -1,7 +1,9 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { AppProvider, useApp } from './context';
 import { Sidebar } from './components/Sidebar';
 import { Header } from './components/Header';
+import { RoleSelectorModal } from './components/RoleSelectorModal';
+import { parseCampusShareUrl } from './data/campusConfig';
 
 import { DashboardPage } from './pages/DashboardPage';
 import { AIPlannerPage } from './pages/AIPlannerPage';
@@ -18,7 +20,30 @@ import { CampusPage } from './pages/CampusPage';
 import { ErrorBoundary } from './components/ErrorBoundary';
 
 function AppContent() {
-  const { state } = useApp();
+  const { state, dispatch } = useApp();
+
+  // Handle shared route URL parameters on first load
+  useEffect(() => {
+    const shared = parseCampusShareUrl();
+    if (shared.role) {
+      dispatch({ type: 'SET_ROLE', payload: shared.role });
+    }
+    if (shared.page === 'campus' || shared.from || shared.to || shared.stops || shared.room) {
+      dispatch({ type: 'SET_PAGE', payload: 'campus' });
+    }
+    if (shared.from || shared.to || shared.stops || shared.room || shared.mode) {
+      dispatch({
+        type: 'SET_ACTIVE_CAMPUS_ROUTE',
+        payload: {
+          from: shared.from,
+          to: shared.to,
+          stops: shared.stops,
+          mode: shared.mode,
+          roomLabel: shared.room,
+        },
+      });
+    }
+  }, [dispatch]);
 
   const renderPage = () => {
     switch (state.activePage) {
@@ -39,6 +64,7 @@ function AppContent() {
 
   return (
     <div className="flex h-screen w-full bg-surface-900 text-white overflow-hidden">
+      <RoleSelectorModal />
       <Sidebar />
       <div className="flex-1 flex flex-col min-w-0">
         <Header />
@@ -54,8 +80,13 @@ function AppContent() {
 
 export default function App() {
   return (
-    <AppProvider>
-      <AppContent />
-    </AppProvider>
+    <ErrorBoundary
+      fallbackTitle="Application Recovery"
+      fallbackMessage="RouteMind AI encountered an unexpected issue. Click below to reload safely."
+    >
+      <AppProvider>
+        <AppContent />
+      </AppProvider>
+    </ErrorBoundary>
   );
 }

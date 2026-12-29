@@ -21,6 +21,27 @@ export type PageId =
   | 'settings'
   | 'campus';
 
+export type UserRole = 'student' | 'faculty' | 'visitor';
+
+export type AppLanguage = 'en' | 'bn' | 'hi';
+
+export interface SavedCampusPlace {
+  slot: 'department' | 'library' | 'canteen' | 'hostel';
+  label: string;
+  buildingId: string | null;
+  note?: string;
+}
+
+export interface SharedRouteContext {
+  from?: string;
+  to?: string;
+  stops?: string[];
+  mode?: 'normal' | 'running-late' | 'after-dark' | 'parking' | 'tour';
+  roomLabel?: string;
+  distanceMeters?: number;
+  durationMinutes?: number;
+}
+
 // ==================== Location ====================
 
 export interface GeoLocation {
@@ -411,6 +432,12 @@ export interface AppState {
   whatIfScenario: WhatIfScenario | null;
   whatIfResult: WhatIfResult | null;
   
+  // User role, language & campus context
+  role: UserRole | null;
+  language: AppLanguage;
+  savedCampusPlaces: SavedCampusPlace[];
+  activeCampusRoute: SharedRouteContext | null;
+
   // Error
   error: string | null;
   navigationMode: boolean;

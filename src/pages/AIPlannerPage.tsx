@@ -1,7 +1,10 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Send, Bot, User, AlertTriangle, Trash2, MessageSquare, Zap } from 'lucide-react';
+import { Send, Bot, User, Trash2, MessageSquare, Zap, Navigation } from 'lucide-react';
 import { useApp } from '../context';
-import { generateId, askAiAgent, resolveCampusAiQuery } from '../services';
+import { generateId, resolveCampusAiQuery } from '../services';
+import { ROLE_CONFIGS } from '../data/campusConfig';
+import buildingsData from '../data/buildings.json';
+import roomsData from '../data/rooms.json';
 import type { AiMessage } from '../types';
 
 const SUGGESTED_QUESTIONS = [
@@ -24,6 +27,12 @@ export function AIPlannerPage() {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [state.aiMessages, isTyping]);
 
+  const suggestedQuestions = state.role
+    ? ROLE_CONFIGS[state.role].assistantSuggestions
+    : SUGGESTED_QUESTIONS;
+
+  const [matchedBuildings, setMatchedBuildings] = useState<Record<string, string>>({});
+
   const sendMessage = async (text: string = input) => {
     if (!text.trim()) return;
     setInput('');
@@ -39,35 +48,36 @@ export function AIPlannerPage() {
 
     try {
       const context = {
+        role: state.role,
+        activeCampusRoute: state.activeCampusRoute,
+        campusData: state.campusData,
+        buildingsCount: (buildingsData as any[]).length,
+        roomsCount: (roomsData as any[]).length,
         routeComparison: state.routeComparison,
         originPlace: state.originPlace,
         destinationPlace: state.destinationPlace,
         weatherData: state.weatherData,
         selectedRoadInfo: state.selectedRoadInfo
       };
-      
-      const allMessages = [...state.aiMessages, userMsg].map(m => ({ role: m.role, content: m.content }));
-      
-      const res = await askAiAgent(allMessages, context);
-      let reply = res?.reply;
-      if (!reply) {
-        const localRes = await resolveCampusAiQuery(text.trim(), context);
-        reply = localRes.reply;
-      }
+
+      // Resolve room/building/route questions locally first, falling back to /api/ai/chat for general questions
+      const resolved = await resolveCampusAiQuery(text.trim(), context);
 
       const assistantMsg: AiMessage = {
         id: generateId(),
         role: 'assistant',
-        content: reply || "I am your AI Route and Campus Assistant. Ask me about routes, safety comparisons, or Brainware University rooms and buildings.",
+        content: resolved.reply || "Ask me about Brainware University rooms, buildings I–IX, or your current route.",
         timestamp: new Date().toISOString()
       };
+      if (resolved.matchedBuildingId) {
+        setMatchedBuildings((prev) => ({ ...prev, [assistantMsg.id]: resolved.matchedBuildingId! }));
+      }
       dispatch({ type: 'ADD_AI_MESSAGE', payload: assistantMsg });
-    } catch (e) {
-      const localRes = await resolveCampusAiQuery(text.trim());
+    } catch {
       const errorMsg: AiMessage = {
         id: generateId(),
         role: 'assistant',
-        content: localRes.reply || "I am your AI Route and Campus Assistant. Ask me about routes, safety comparisons, or Brainware University rooms and buildings.",
+        content: "Ask me about Brainware University rooms, buildings I–IX, gates, or your current route.",
         timestamp: new Date().toISOString()
       };
       dispatch({ type: 'ADD_AI_MESSAGE', payload: errorMsg });
@@ -125,7 +135,7 @@ export function AIPlannerPage() {
 
             {/* Suggested questions */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-w-lg mx-auto">
-              {SUGGESTED_QUESTIONS.map((q) => (
+              {suggestedQuestions.map((q) => (
                 <button
                   key={q}
                   onClick={() => sendMessage(q)}
@@ -140,7 +150,18 @@ export function AIPlannerPage() {
         )}
 
         {state.aiMessages.map((msg) => (
-          <MessageBubble key={msg.id} message={msg} />
+          <MessageBubble
+            key={msg.id}
+            message={msg}
+            matchedBuildingId={matchedBuildings[msg.id]}
+            onShowOnMap={(bId) => {
+              dispatch({
+                type: 'SET_ACTIVE_CAMPUS_ROUTE',
+                payload: { from: 'GATE1', to: bId, mode: 'normal' },
+              });
+              dispatch({ type: 'SET_PAGE', payload: 'campus' });
+            }}
+          />
         ))}
 
         {isTyping && (
@@ -194,7 +215,15 @@ export function AIPlannerPage() {
   );
 }
 
-function MessageBubble({ message }: { message: AiMessage }) {
+function MessageBubble({
+  message,
+  matchedBuildingId,
+  onShowOnMap,
+}: {
+  message: AiMessage;
+  matchedBuildingId?: string;
+  onShowOnMap?: (bId: string) => void;
+}) {
   const isUser = message.role === 'user';
 
   return (
@@ -222,6 +251,15 @@ function MessageBubble({ message }: { message: AiMessage }) {
               return part;
             })}
           </p>
+          {matchedBuildingId && onShowOnMap && (
+            <button
+              type="button"
+              onClick={() => onShowOnMap(matchedBuildingId)}
+              className="mt-2 text-[11px] bg-brand-600 hover:bg-brand-500 text-white px-2.5 py-1 rounded-lg font-semibold inline-flex items-center gap-1"
+            >
+              <Navigation size={11} /> Show on map
+            </button>
+          )}
         </div>
         <div className="flex items-center gap-2">
           <span className="text-[10px] text-gray-600">

@@ -459,24 +459,30 @@ export async function fetchBrainwareCampusData(): Promise<import('./types').Camp
   }
 
   if (liveSensorsActive > 0) {
-    telemetrySource = `Verified Live IoT Sensors (${liveSensorsActive} active)`;
+    telemetrySource = `Live IoT Sensors (${liveSensorsActive} active)`;
+  } else {
+    telemetrySource = 'Estimated (schedule model) — No verified live occupancy data';
   }
 
-  let floodStatus = 'Clear — Normal Drainage (Live Verified)';
+  let floodStatus = 'No verified live drainage sensor data';
   try {
     const campusWeather = await fetchLiveWeather(22.73175, 88.49904);
-    if (campusWeather.rain && campusWeather.rain > 10) {
-      floodStatus = 'Heavy Rainfall: Waterlogging Alert on Low Paths (Live Verified)';
-    } else if (campusWeather.rain && campusWeather.rain > 2) {
-      floodStatus = 'Moderate Rain: Damp Surfaces, Clear Pathways (Live Verified)';
+    if (campusWeather.isAvailable) {
+      if (campusWeather.rain && campusWeather.rain > 10) {
+        floodStatus = `Estimated high surface runoff (${campusWeather.rain} mm/h rain — Open-Meteo; no campus drainage sensor)`;
+      } else if (campusWeather.rain && campusWeather.rain > 2) {
+        floodStatus = `Estimated damp paths (${campusWeather.rain} mm/h rain — Open-Meteo; no campus drainage sensor)`;
+      } else {
+        floodStatus = 'No rain reported (Open-Meteo); no verified live campus drainage sensor';
+      }
     }
   } catch {
-    // Keep verified baseline
+    floodStatus = 'No verified live flood/drainage data';
   }
 
   const trafficStatus = (timeVal >= 8.5 && timeVal <= 10.0) || (timeVal >= 17.0 && timeVal <= 18.5)
-    ? 'Moderate Congestion (Barasat Road)'
-    : 'Normal Flow (Barasat Road)';
+    ? 'Estimated moderate congestion (peak hours) — No verified live traffic data'
+    : 'Estimated normal flow — No verified live traffic data';
 
   return {
     buildings: (buildingsData as any[]).map((b) => ({
@@ -1251,6 +1257,63 @@ export async function resolveCampusAiQuery(
 
   const qLower = query.toLowerCase();
   const cleaned = qLower.replace(/[?!.,;:'"()]/g, ' ').replace(/\s+/g, ' ').trim();
+  const activeRole = context?.role || null;
+  const activeRoute = context?.activeCampusRoute || null;
+
+  // 0. Role-aware current route / parking / occupancy / audit questions answered locally
+  if (
+    cleaned.includes('current route') ||
+    cleaned.includes('my route') ||
+    cleaned.includes('planned route') ||
+    cleaned.includes('where am i going')
+  ) {
+    if (activeRoute && (activeRoute.from || activeRoute.to || (activeRoute.stops && activeRoute.stops.length >= 2))) {
+      const stopList = activeRoute.stops?.length ? activeRoute.stops.join(' → ') : `${activeRoute.from || 'Gate 1'} → ${activeRoute.to || '?'}`;
+      return {
+        reply: `🧭 **Current Route**${activeRole ? ` (${String(activeRole).toUpperCase()})` : ''}:\n• **Path**: ${stopList}\n• **Mode**: ${activeRoute.mode || 'normal'}\n${activeRoute.distanceMeters ? `• **Est. Distance**: ~${activeRoute.distanceMeters} m\n` : ''}${activeRoute.durationMinutes ? `• **Est. Walking Time**: ~${activeRoute.durationMinutes} min\n` : ''}\n*(Dashed straight-line guide — on-campus footpaths are missing in OpenStreetMap).*`,
+        matchedBuildingId: activeRoute.to || (activeRoute.stops ? activeRoute.stops[activeRoute.stops.length - 1] : null),
+        actionType: 'route',
+        isLocalResolution: true
+      };
+    }
+    return {
+      reply: `No campus route is selected yet.${activeRole === 'faculty' ? ' Try **Gate → Parking → Cabin** or pick a building.' : activeRole === 'visitor' ? ' Use the **Where do I go?** menu to route to Admissions, VC, Fees, Library, or Registrar.' : ' Pick a starting gate (Gate 1 or Gate 2) and a building or search a room number (e.g. "room 504").'}`,
+      isLocalResolution: true
+    };
+  }
+
+  if (cleaned.includes('parking')) {
+    return {
+      reply: `🅿️ **Faculty Parking Status:**\nParking locations near **Gate 1** and **Gate 2** are currently **unconfirmed placeholders** pending confirmation from Brainware University. Use the **Gate → Parking → Cabin** action in Faculty mode to preview the route while we await exact coordinates.`,
+      matchedBuildingId: 'V',
+      actionType: 'focus',
+      isLocalResolution: true
+    };
+  }
+
+  if (cleaned.includes('live traffic') || cleaned.includes('occupancy') || cleaned.includes('how crowded') || cleaned.includes('busy')) {
+    return {
+      reply: `📊 **Data Honesty Notice:**\n• **Live traffic**: No verified live data.\n• **Live flood / campus drainage**: No verified live sensor data (Open-Meteo weather is used only as rainfall context).\n• **Gate & canteen occupancy**: No verified live turnstile sensor data — shown values are **Estimated** from a typical campus schedule model.`,
+      isLocalResolution: true
+    };
+  }
+
+  if (cleaned.includes('barasat') || cleaned.includes('sealdah') || cleaned.includes('airport') || cleaned.includes('dum dum') || cleaned.includes('getting here') || cleaned.includes('how do i reach')) {
+    return {
+      reply: `🚆 **Getting to Brainware University (Gate 1, Ramkrishnapur Rd):**\n• **Barasat Station**: Auto / Toto / Bus along Ramkrishnapur Rd (use the **Getting here** or **Commute Planner** panel for free OSRM road routing; no live transit feed).\n• **Sealdah Station**: Bangaon / Hasnabad suburban train to Barasat Station + Auto/Bus.\n• **Dum Dum Airport (CCU)**: Bus / Cab via Jessore Rd (NH12).\n• **Kolkata (Esplanade)**: Bus / Cab / Train via Sealdah to Barasat.`,
+      isLocalResolution: true
+    };
+  }
+
+  if (cleaned.includes('all buildings') || cleaned.includes('buildings i to ix') || cleaned.includes('list buildings')) {
+    const lines = (buildingsData as any[]).map(b => `• **Building ${b.romanNumber}**: ${b.bhavanName || b.name} (${b.nearestGate})`).join('\n');
+    return {
+      reply: `🏛️ **Brainware University Buildings (I–IX):**\n${lines}\n\nTap any building on the 3D map to inspect its departments and rooms.`,
+      matchedBuildingId: 'I',
+      actionType: 'focus',
+      isLocalResolution: true
+    };
+  }
 
   // 1. Check for Room Number matches (e.g. 504, 004, 201, 205, 301, 104, B010B, etc.)
   const numberTokens = cleaned.match(/\b([bB]?\d{3}[a-zA-Z]?|\d{3})\b/g) || [];
@@ -1426,10 +1489,9 @@ export async function resolveCampusAiQuery(
 
   // 6. Flood & Waterlogging
   if (cleaned.includes('flood') || cleaned.includes('waterlog') || cleaned.includes('drain')) {
-    const floodStatus = context?.campusData?.floodStatus || 'Clear — Normal Drainage (Live Verified)';
+    const floodStatus = context?.campusData?.floodStatus || 'No verified live campus drainage sensor data';
     return {
-      reply: `💧 **Verified Flood & Drainage Status**: **${floodStatus}**\n` +
-        `Hydrological monitoring and precipitation data show campus pedestrian paths are clear with no submerged walkways.`,
+      reply: `💧 **Flood & Drainage Status**: **${floodStatus}**\n*(Note: campus drainage sensors are not connected; estimates are not verified live flood data).*`,
       isLocalResolution: true
     };
   }
@@ -1464,7 +1526,7 @@ export async function resolveCampusAiQuery(
   }
 
   return {
-    reply: `General answers need the AI service to be enabled with ANTHROPIC_API_KEY in the hosting dashboard. For campus buildings I–IX, room finding, and directions, I am fully operational right now without any key required!`,
+    reply: `No server-side AI key is configured right now (set \`ANTHROPIC_API_KEY\`, \`GEMINI_API_KEY\`, or \`OPENAI_API_KEY\` as a server environment variable to enable general questions).\n\nFor **Brainware University buildings I–IX, room finding, gates, and route questions**, I answer locally right away with zero keys required!`,
     isLocalResolution: true
   };
 }

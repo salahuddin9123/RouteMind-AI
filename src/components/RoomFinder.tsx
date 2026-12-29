@@ -94,7 +94,7 @@ export function RoomFinder({ onRouteToRoom, onFocusBuilding, selectedBuildingId 
                 Room Finder
               </h2>
               <span className="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-brand-500/20 text-brand-300 border border-brand-500/30">
-                68 Campus Rooms
+                {allRooms.length} Campus Rooms
               </span>
             </div>
             <p className="text-xs text-gray-400">

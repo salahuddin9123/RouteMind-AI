@@ -41,8 +41,8 @@ export function WeatherPage() {
           <p className="text-sm text-gray-500 max-w-sm mx-auto mb-4">
             Weather data is populated dynamically when you search and plan a route. Please use the Route Planner to fetch live weather.
           </p>
-          <p className="text-xs text-gray-600 mt-4">
-            To connect live weather: Settings → API Configuration → Weather API Key
+          <p className="text-xs text-gray-500 mt-4">
+            Uses key-free Open-Meteo weather data automatically when you plan a route.
           </p>
         </div>
       ) : (

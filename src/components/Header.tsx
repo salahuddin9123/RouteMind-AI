@@ -1,11 +1,12 @@
 import React, { useState, useRef, useEffect } from 'react';
 import {
-  Search, MapPin, Bell, Wifi, WifiOff, Menu,
-  ChevronDown, X, Route
+  Search, MapPin, Bell, Menu,
+  ChevronDown, Route, GraduationCap, Briefcase, Users, Globe
 } from 'lucide-react';
 import { useApp } from '../context';
 import { geocodePlace } from '../services';
-import type { Place, PageId } from '../types';
+import { LANGUAGE_OPTIONS, TRANSLATIONS } from '../data/i18n';
+import type { Place, PageId, UserRole } from '../types';
 
 export function Header() {
   const { state, dispatch } = useApp();
@@ -14,8 +15,11 @@ export function Header() {
   const [isSearching, setIsSearching] = useState(false);
   const [showNotifications, setShowNotifications] = useState(false);
   const [showSearch, setShowSearch] = useState(false);
+  const [showRoleMenu, setShowRoleMenu] = useState(false);
   const searchRef = useRef<HTMLDivElement>(null);
   const notifRef = useRef<HTMLDivElement>(null);
+  const roleRef = useRef<HTMLDivElement>(null);
+  const t = TRANSLATIONS[state.language];
 
   const unreadCount = state.notifications.filter((n) => !n.isRead).length;
 
@@ -27,6 +31,9 @@ export function Header() {
       }
       if (notifRef.current && !notifRef.current.contains(e.target as Node)) {
         setShowNotifications(false);
+      }
+      if (roleRef.current && !roleRef.current.contains(e.target as Node)) {
+        setShowRoleMenu(false);
       }
     }
     document.addEventListener('mousedown', handleClickOutside);
@@ -57,8 +64,9 @@ export function Header() {
 
   const pageTitles: Record<string, string> = {
     dashboard: 'Dashboard',
-    planner: 'Route Planner',
+    planner: 'AI Assistant & Planner',
     map: 'Live Map',
+    campus: 'Brainware University Campus',
     'road-intelligence': 'Road Intelligence',
     'flood-risk': 'Flood Risk',
     weather: 'Weather Intelligence',
@@ -67,6 +75,13 @@ export function Header() {
     analytics: 'Analytics',
     settings: 'Settings',
   };
+
+  const roleMeta: Record<UserRole, { label: string; icon: React.ReactNode; color: string }> = {
+    student: { label: t.roleStudent, icon: <GraduationCap size={13} />, color: 'text-cyan-300 bg-cyan-500/15 border-cyan-500/30' },
+    faculty: { label: t.roleFaculty, icon: <Briefcase size={13} />, color: 'text-purple-300 bg-purple-500/15 border-purple-500/30' },
+    visitor: { label: t.roleVisitor, icon: <Users size={13} />, color: 'text-emerald-300 bg-emerald-500/15 border-emerald-500/30' },
+  };
+  const currentRole = state.role ? roleMeta[state.role] : null;
 
   return (
     <header className="h-16 bg-surface-800/90 backdrop-blur-md border-b border-white/5 flex items-center px-4 gap-3 z-30 relative">
@@ -135,18 +150,68 @@ export function Header() {
         )}
       </div>
 
-      {/* Status indicators */}
-      <div className="flex items-center gap-1">
-        {/* Connection status */}
-        <div className="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 bg-surface-600/50 rounded-lg border border-white/5">
-          {state.demoMode ? (
-            <WifiOff size={12} className="text-amber-400" />
-          ) : (
-            <Wifi size={12} className="text-emerald-400" />
+      {/* Status & Role controls */}
+      <div className="flex items-center gap-1.5">
+        {/* Language Switcher */}
+        <div className="hidden md:flex items-center gap-0.5 bg-surface-700/60 p-0.5 rounded-lg border border-white/5" title={t.languageLabel}>
+          <Globe size={12} className="text-gray-400 ml-1 mr-0.5" />
+          {LANGUAGE_OPTIONS.map((opt) => (
+            <button
+              key={opt.code}
+              type="button"
+              onClick={() => dispatch({ type: 'SET_LANGUAGE', payload: opt.code })}
+              className={`px-1.5 py-1 rounded text-[10px] font-semibold transition-colors ${
+                state.language === opt.code
+                  ? 'bg-brand-600 text-white'
+                  : 'text-gray-400 hover:text-white'
+              }`}
+              aria-label={`Switch language to ${opt.label}`}
+            >
+              {opt.label}
+            </button>
+          ))}
+        </div>
+
+        {/* Role Selector Dropdown */}
+        <div ref={roleRef} className="relative">
+          <button
+            type="button"
+            id="header-role-switcher"
+            onClick={() => setShowRoleMenu((v) => !v)}
+            className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-[11px] font-semibold transition-colors ${
+              currentRole ? currentRole.color : 'text-gray-300 bg-surface-600/50 border-white/10'
+            }`}
+            aria-label={t.switchRole}
+          >
+            {currentRole ? currentRole.icon : <Users size={13} />}
+            <span className="hidden sm:inline">{currentRole ? currentRole.label : 'Role'}</span>
+            <ChevronDown size={11} />
+          </button>
+
+          {showRoleMenu && (
+            <div className="absolute right-0 top-full mt-2 w-48 glass-card shadow-2xl overflow-hidden z-50 border border-white/10 animate-fade-in">
+              <div className="px-3 py-2 border-b border-white/5 text-[10px] font-bold uppercase tracking-wider text-gray-400">
+                {t.switchRole}
+              </div>
+              {(['student', 'faculty', 'visitor'] as UserRole[]).map((r) => (
+                <button
+                  key={r}
+                  type="button"
+                  onClick={() => {
+                    dispatch({ type: 'SET_ROLE', payload: r });
+                    setShowRoleMenu(false);
+                  }}
+                  className={`w-full text-left px-3 py-2.5 flex items-center gap-2 text-xs hover:bg-white/5 transition-colors ${
+                    state.role === r ? 'bg-brand-600/20 text-white font-semibold' : 'text-gray-300'
+                  }`}
+                >
+                  {roleMeta[r].icon}
+                  <span>{roleMeta[r].label}</span>
+                  {state.role === r && <span className="ml-auto text-emerald-400">✓</span>}
+                </button>
+              ))}
+            </div>
           )}
-          <span className={`text-[11px] font-medium ${state.demoMode ? 'text-amber-400' : 'text-emerald-400'}`}>
-            {state.demoMode ? 'Demo' : 'Live'}
-          </span>
         </div>
 
         {/* Notifications */}
@@ -213,20 +278,17 @@ export function Header() {
           )}
         </div>
 
-        {/* Demo mode toggle */}
-        <button
-          onClick={() => dispatch({ type: 'SET_DEMO_MODE', payload: !state.demoMode })}
-          className={`hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-[11px] font-semibold transition-all duration-200 ${
-            state.demoMode
-              ? 'bg-amber-500/10 border-amber-500/30 text-amber-400 hover:bg-amber-500/20'
-              : 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400 hover:bg-emerald-500/20'
-          }`}
-          aria-label="Toggle demo/live mode"
-        >
-          <div className={`w-1.5 h-1.5 rounded-full ${state.demoMode ? 'bg-amber-400 animate-pulse' : 'bg-emerald-400'}`} />
-          {state.demoMode ? 'Demo Mode' : 'Live Mode'}
-          <ChevronDown size={10} />
-        </button>
+        {/* Estimated / Simulation indicator */}
+        {state.demoMode && (
+          <button
+            onClick={() => dispatch({ type: 'SET_DEMO_MODE', payload: false })}
+            className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-[11px] font-semibold bg-amber-500/10 border-amber-500/30 text-amber-400 hover:bg-amber-500/20 transition-all duration-200"
+            aria-label="Exit simulation mode"
+          >
+            <div className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse" />
+            Simulation Mode
+          </button>
+        )}
       </div>
     </header>
   );

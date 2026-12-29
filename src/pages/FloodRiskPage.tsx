@@ -65,9 +65,9 @@ export function FloodRiskPage() {
               Demo Flood Simulation Active ({simulationScenario})
             </div>
           ) : (
-            <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-xs font-semibold">
-              <ShieldCheck size={14} className="text-emerald-400" />
-              Connected: Verified GloFAS Live Feed
+            <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-amber-500/15 border border-amber-500/30 text-amber-200 text-xs font-semibold">
+              <ShieldCheck size={14} className="text-amber-400" />
+              Open-Meteo Model (Estimated — no verified live flood sensor)
             </div>
           )}
         </div>
@@ -244,7 +244,7 @@ export function FloodRiskPage() {
           />
         </div>
         <p className="text-[10px] text-gray-500 mt-3">
-          Real data is sourced from Open-Meteo GloFAS & Copernicus Emergency Management Service. To connect additional proprietary feeds, add API keys in server <code className="text-gray-400">.env</code>.
+          Hydrological forecast data is sourced from key-free Open-Meteo GloFAS & Copernicus EMS models. Local street/campus waterlogging sensors are not connected (no verified live campus flood data).
         </p>
       </div>
     </div>

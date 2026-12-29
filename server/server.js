@@ -369,6 +369,8 @@ app.post('/api/ai/chat', async (req, res) => {
     const routeComp = context?.routeComparison;
 
     const systemPrompt = `You are Brainware AI / RouteMind AI, an intelligent navigation and campus assistant for Brainware University (Barasat, Kolkata).
+Active user role: ${context?.role || 'unspecified'}
+Active campus route: ${JSON.stringify(context?.activeCampusRoute || null)}
 Answer questions concisely, politely, and accurately based strictly on the verified campus context.
 
 Campuses & Buildings (Single Source of Truth, Buildings I to IX):
@@ -527,8 +529,8 @@ Guidance rules:
     }
     // Check Flood Questions
     else if (userLower.includes('flood') || userLower.includes('waterlog') || userLower.includes('drainage')) {
-      const floodStatus = campus?.floodStatus || 'Clear — Normal Drainage (Live Verified)';
-      reply = `Verified Flood & Drainage Status: **${floodStatus}**. Pedestrian campus paths are clear and well-drained.`;
+      const floodStatus = campus?.floodStatus || 'No verified live campus drainage sensor data';
+      reply = `Flood & Drainage Status: **${floodStatus}**. Campus drainage sensors are not connected.`;
     }
     // Check Weather Questions
     else if (userLower.includes('weather') || userLower.includes('temp') || userLower.includes('temperature') || userLower.includes('rain')) {
@@ -579,7 +581,7 @@ Guidance rules:
     }
     // General questions outside campus context when no key is configured
     else {
-      reply = `General answers need the AI service to be enabled with ANTHROPIC_API_KEY in the hosting dashboard. For campus buildings I–IX, room finding, and directions, I am fully operational offline without any key required!`;
+      reply = `No server-side AI key is configured right now (set ANTHROPIC_API_KEY, GEMINI_API_KEY, or OPENAI_API_KEY on the server to enable general questions). For campus buildings I–IX, room finding, gates, and route questions, answers are provided locally with no key required.`;
     }
 
     res.json({ reply, isOfflineEngine: true, hasLlmKey: false });
